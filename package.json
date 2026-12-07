@@ -1,0 +1,186 @@
+{
+  "name": "copilot-chat-api-bridge",
+  "displayName": "Copilot Chat API Bridge",
+  "description": "Local OpenAI-compatible HTTP bridge (/v1/chat/completions, /v1/models, ...) served through the VS Code Language Model API and GitHub Copilot models.",
+  "version": "0.1.0",
+  "publisher": "yskprasad",
+  "author": {
+    "name": "YSK Prasad"
+  },
+  "license": "Apache-2.0",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yskprasad/copilot-chat-api-bridge.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "keywords": [
+    "openai",
+    "copilot",
+    "language model",
+    "bridge",
+    "http",
+    "openai-compatible",
+    "chat completions"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "copilotChatApiBridge.showBridge",
+        "title": "Show OpenAI API Bridge",
+        "category": "Copilot OpenAI Bridge",
+        "icon": "$(hubot)"
+      },
+      {
+        "command": "copilotChatApiBridge.startServer",
+        "title": "Start Server",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.stopServer",
+        "title": "Stop Server",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.restartServer",
+        "title": "Restart Server",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.selectModel",
+        "title": "Change Model",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.authorizeAccess",
+        "title": "Authorize Language Model Access",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.openLogFile",
+        "title": "Open Log File",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.exportPostmanCollection",
+        "title": "Export Postman Collection",
+        "category": "Copilot OpenAI Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.refreshModels",
+        "title": "Refresh Model List",
+        "category": "Copilot OpenAI Bridge"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copilotChatApiBridgeContainer",
+          "title": "Copilot OpenAI Bridge",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "copilotChatApiBridgeContainer": [
+        {
+          "type": "webview",
+          "id": "copilotChatApiBridge.view",
+          "name": "Bridge",
+          "icon": "media/icon.svg",
+          "contextualTitle": "Copilot OpenAI Bridge"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Copilot OpenAI Bridge",
+      "properties": {
+        "copilotChatApiBridge.server.port": {
+          "type": "number",
+          "default": 11435,
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "TCP port for the bridge HTTP server. Changing this requires a server restart."
+        },
+        "copilotChatApiBridge.server.host": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "Bind address. Keep 127.0.0.1 (localhost only). 0.0.0.0 exposes the server to your network and warns loudly."
+        },
+        "copilotChatApiBridge.server.maxConcurrentRequests": {
+          "type": "number",
+          "default": 8,
+          "minimum": 0,
+          "description": "Cap on in-flight inference requests. 0 = unlimited. Excess requests are queued FIFO."
+        },
+        "copilotChatApiBridge.server.requestTimeoutMs": {
+          "type": "number",
+          "default": 120000,
+          "minimum": 1000,
+          "description": "Per-request timeout in milliseconds."
+        },
+        "copilotChatApiBridge.server.enableStreaming": {
+          "type": "boolean",
+          "default": true,
+          "description": "Allow SSE streaming responses for stream:true requests."
+        },
+        "copilotChatApiBridge.server.autoStart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically attempt to start (own) the server when this window activates."
+        },
+        "copilotChatApiBridge.model.defaultModel": {
+          "type": "string",
+          "default": "",
+          "description": "Model id or family to prefer for requests. Empty = auto-select first available (Copilot vendor preferred)."
+        },
+        "copilotChatApiBridge.logging.logFile": {
+          "type": "string",
+          "default": "~/.copilot-chat-api-bridge/bridge.log",
+          "description": "Log file path. '~' and '${userHome}' are expanded."
+        },
+        "copilotChatApiBridge.logging.level": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "default": "info",
+          "description": "Minimum log level written to the log file."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "build": "npm run compile && npm run typecheck",
+    "typecheck": "tsc -p ./ --noEmit",
+    "lint": "tsc -p ./ --noEmit",
+    "test": "npm run bundle:test && node --test ./dist/test/adapter.test.js",
+    "bundle:test": "esbuild ./src/test/adapter.test.ts --bundle --platform=node --alias:vscode=./src/test/vscodeStub.ts --outfile=./dist/test/adapter.test.js --format=cjs",
+    "vscode:prepublish": "NODE_ENV=production npm run compile",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.5.0"
+  },
+  "homepage": "https://github.com/yskprasad/copilot-chat-api-bridge",
+  "bugs": {
+    "url": "https://github.com/yskprasad/copilot-chat-api-bridge/issues"
+  }
+}
