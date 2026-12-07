@@ -35,30 +35,33 @@
   "contributes": {
     "commands": [
       {
-        "command": "copilotChatApiBridge.showBridge",
-        "title": "Show Copilot Chat Bridge Panel",
-        "category": "Copilot Chat Bridge",
-        "icon": "$(hubot)"
-      },
-      {
         "command": "copilotChatApiBridge.startServer",
         "title": "Start Server",
-        "category": "Copilot Chat Bridge"
+        "category": "Copilot Chat Bridge",
+        "icon": "$(play)"
       },
       {
         "command": "copilotChatApiBridge.stopServer",
         "title": "Stop Server",
-        "category": "Copilot Chat Bridge"
+        "category": "Copilot Chat Bridge",
+        "icon": "$(debug-stop)"
       },
       {
         "command": "copilotChatApiBridge.restartServer",
         "title": "Restart Server",
-        "category": "Copilot Chat Bridge"
+        "category": "Copilot Chat Bridge",
+        "icon": "$(refresh)"
       },
       {
         "command": "copilotChatApiBridge.selectModel",
         "title": "Change Model",
         "category": "Copilot Chat Bridge"
+      },
+      {
+        "command": "copilotChatApiBridge.setPort",
+        "title": "Set Port",
+        "category": "Copilot Chat Bridge",
+        "icon": "$(edit)"
       },
       {
         "command": "copilotChatApiBridge.authorizeAccess",
@@ -68,7 +71,8 @@
       {
         "command": "copilotChatApiBridge.openLogFile",
         "title": "Open Log File",
-        "category": "Copilot Chat Bridge"
+        "category": "Copilot Chat Bridge",
+        "icon": "$(output)"
       },
       {
         "command": "copilotChatApiBridge.exportPostmanCollection",
@@ -84,11 +88,62 @@
     "views": {
       "explorer": [
         {
-          "type": "webview",
+          "type": "tree",
           "id": "copilotChatApiBridge.view",
           "name": "Copilot Chat API Bridge",
           "icon": "media/icon.svg",
           "contextualTitle": "Copilot Chat API Bridge"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "copilotChatApiBridge.startServer",
+          "when": "view == copilotChatApiBridge.view && !copilotChatApiBridge.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copilotChatApiBridge.stopServer",
+          "when": "view == copilotChatApiBridge.view && copilotChatApiBridge.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "copilotChatApiBridge.restartServer",
+          "when": "view == copilotChatApiBridge.view && copilotChatApiBridge.running",
+          "group": "navigation@2"
+        },
+        {
+          "command": "copilotChatApiBridge.refreshModels",
+          "when": "view == copilotChatApiBridge.view",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "copilotChatApiBridge.authorizeAccess",
+          "when": "view == copilotChatApiBridge.view",
+          "group": "1_copilotChatApiBridge@1"
+        },
+        {
+          "command": "copilotChatApiBridge.selectModel",
+          "when": "view == copilotChatApiBridge.view",
+          "group": "1_copilotChatApiBridge@2"
+        },
+        {
+          "command": "copilotChatApiBridge.setPort",
+          "when": "view == copilotChatApiBridge.view",
+          "group": "1_copilotChatApiBridge@3"
+        },
+        {
+          "command": "copilotChatApiBridge.openLogFile",
+          "when": "view == copilotChatApiBridge.view",
+          "group": "1_copilotChatApiBridge@4"
+        },
+        {
+          "command": "copilotChatApiBridge.exportPostmanCollection",
+          "when": "view == copilotChatApiBridge.view",
+          "group": "1_copilotChatApiBridge@5"
         }
       ]
     },

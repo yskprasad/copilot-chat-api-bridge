@@ -44,7 +44,7 @@ export class BridgeController {
             canInfer: () => this.state === 'running' && this.access !== 'denied',
             inferenceUnavailableReason: () =>
                 this.access === 'pending' || this.access === 'unchecked'
-                    ? 'Language model access has not been authorized yet. Run "Copilot Chat Bridge: Authorize Access" (or open the Bridge view and press Authorize) first.'
+                    ? 'Language model access has not been authorized yet. Run "Copilot Chat Bridge: Authorize Access" first.'
                     : 'The bridge is not running. Start it first.',
         });
     }

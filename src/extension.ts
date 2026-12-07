@@ -2,37 +2,39 @@ import * as vscode from 'vscode';
 import { Logger, expandHome } from './logging/logger';
 import { BridgeController } from './bridge/owner';
 import { CONFIG_SECTION, getSettings } from './bridge/state';
-import { BridgeView } from './ui/view';
+import { BridgeTree, registerTree } from './ui/tree';
 import { buildPostmanCollection } from './ui/postman';
 
 let controller: BridgeController | undefined;
+let tree: BridgeTree | undefined;
 let logger: Logger;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     const settings0 = getSettings();
     logger = new Logger(expandHome(settings0.logFile), settings0.logLevel !== undefined ? settings0.logLevel : 'info');
     logger.info('Extension activating');
-    const settings = settings0;
 
-    controller = new BridgeController(context, logger, () => view.pushStatus());
+    controller = new BridgeController(context, logger, () => {
+        void vscode.commands.executeCommand(
+            'setContext',
+            'copilotChatApiBridge.running',
+            controller?.isRunning() ?? false
+        );
+        tree?.refresh();
+    });
+    tree = new BridgeTree(controller);
 
-    const view = new BridgeView(controller, context, {
-        exportPostman: () => exportPostman(),
+    registerTree(context, controller, tree, {
         openLog: () => openLog(),
-        setPort: (port) => setPort(port),
+        exportPostman: () => exportPostman(),
+        selectModel: () => pickModel(),
+        setPort: () => promptSetPort(),
+        refreshModels: async () => {
+            await controller?.refreshModels();
+        },
     });
 
     context.subscriptions.push(
-        vscode.window.registerWebviewViewProvider('copilotChatApiBridge.view', view.registerTree()),
-        vscode.commands.registerCommand('copilotChatApiBridge.showBridge', () => view.open()),
-        vscode.commands.registerCommand('copilotChatApiBridge.startServer', () => controller?.start('command')),
-        vscode.commands.registerCommand('copilotChatApiBridge.stopServer', () => controller?.stop('command')),
-        vscode.commands.registerCommand('copilotChatApiBridge.restartServer', () => controller?.restart('command')),
-        vscode.commands.registerCommand('copilotChatApiBridge.authorizeAccess', () => controller?.authorizeAccess()),
-        vscode.commands.registerCommand('copilotChatApiBridge.selectModel', () => pickModel()),
-        vscode.commands.registerCommand('copilotChatApiBridge.refreshModels', () => controller?.refreshModels()),
-        vscode.commands.registerCommand('copilotChatApiBridge.openLogFile', () => openLog()),
-        vscode.commands.registerCommand('copilotChatApiBridge.exportPostmanCollection', () => exportPostman()),
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (
                 event.affectsConfiguration(`${CONFIG_SECTION}.server.port`) ||
@@ -53,10 +55,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         }
     );
 
-    logger.info('Activated', { port: settings.port, host: settings.host, autoStart: settings.autoStart });
+    logger.info('Activated', { port: settings0.port, host: settings0.host, autoStart: settings0.autoStart });
 
-    if (settings.autoStart) {
-        void controller.start('activate');
+    if (settings0.autoStart) {
+        void controller.start('activate').then(() => tree?.refresh());
+    } else {
+        void vscode.commands.executeCommand('setContext', 'copilotChatApiBridge.running', false);
     }
 }
 
@@ -65,36 +69,30 @@ export function deactivate(): void {
     controller = undefined;
 }
 
-
-async function pickModel(): Promise<void> {
-    if (!controller) {
-        return;
-    }
-    const models = await controller.listModels();
-    if (models.length === 0) {
-        vscode.window.showErrorMessage('Copilot Chat Bridge: no language models available yet.');
-        return;
-    }
-    const items = models.map((m) => ({ label: m.label, description: m.id }));
-    items.unshift({ label: 'auto', description: 'let the bridge choose' });
-    const picked = await vscode.window.showQuickPick(items, {
-        title: 'Select default model for Copilot Chat Bridge',
-        placeHolder: 'Model id or family',
-    });
-    if (!picked) {
-        return;
-    }
-    const value = picked.description === 'let the bridge choose' ? '' : picked.description;
-    await controller.setModelSelection(value || undefined, 'control');
-    vscode.window.showInformationMessage(
-        value ? `Copilot Chat Bridge will prefer model ${value}.` : 'Copilot Chat Bridge will auto-select a model.'
-    );
-}
-
-/** True while setPort() is updating settings, so handleAddressChange skips its restart prompt. */
+/** True while setPort() is updating settings so handleAddressChange skips its prompt. */
 let applyingAddressChange = false;
 
-async function setPort(port: number): Promise<void> {
+async function promptSetPort(): Promise<void> {
+    const current = getSettings().port;
+    const input = await vscode.window.showInputBox({
+        title: 'Set bridge port',
+        prompt: 'TCP port the bridge listens on (1-65535)',
+        value: String(current),
+        validateInput: (v) => {
+            const n = parseInt(v, 10);
+            if (isNaN(n) || n < 1 || n > 65535) {
+                return 'Enter a number between 1 and 65535';
+            }
+            return undefined;
+        },
+    });
+    if (input === undefined) {
+        return;
+    }
+    const port = parseInt(input, 10);
+    if (port === current) {
+        return;
+    }
     const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
     applyingAddressChange = true;
     try {
@@ -104,10 +102,42 @@ async function setPort(port: number): Promise<void> {
             applyingAddressChange = false;
         }, 1000);
     }
-    if (controller?.isRunning()) {
-        await controller.restart('command');
+    const wasRunning = controller?.isRunning() ?? false;
+    if (wasRunning) {
+        await controller?.restart('command');
     }
-    vscode.window.showInformationMessage(`Copilot Chat Bridge will listen on port ${port} after restart.`);
+    vscode.window.showInformationMessage(
+        `Copilot Chat Bridge port set to ${port}. ${wasRunning ? 'Server restarted.' : 'Start the server to use the new port.'}`
+    );
+    tree?.refresh();
+}
+
+async function pickModel(): Promise<void> {
+    if (!controller) {
+        return;
+    }
+    const models = await controller.listModels();
+    if (models.length === 0) {
+        vscode.window.showErrorMessage(
+            'Copilot Chat Bridge: no language models available yet. Sign in to GitHub Copilot first.'
+        );
+        return;
+    }
+    const items = models.map((m) => ({ label: m.label, description: m.id }));
+    items.unshift({ label: 'auto', description: 'let the bridge choose' });
+    const picked = await vscode.window.showQuickPick(items, {
+        title: 'Select default model',
+        placeHolder: 'auto or exact model id',
+    });
+    if (!picked) {
+        return;
+    }
+    const value = picked.description === 'let the bridge choose' ? '' : picked.description;
+    await controller.setModelSelection(value || undefined, 'control');
+    vscode.window.showInformationMessage(
+        value ? `Copilot Chat Bridge will prefer model ${value}.` : 'Copilot Chat Bridge will auto-select a model.'
+    );
+    tree?.refresh();
 }
 
 function handleAddressChange(): void {
@@ -124,6 +154,7 @@ function handleAddressChange(): void {
             await controller?.restart('command');
         }
     })();
+    tree?.refresh();
 }
 
 async function openLog(): Promise<void> {

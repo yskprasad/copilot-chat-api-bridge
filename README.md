@@ -42,9 +42,9 @@ Model selection accepts an exact model id, a model family name (e.g. `gpt-4`), o
 
 ## Quick start
 
-1. Install the extension and open the **Copilot Chat API Bridge** view in the Explorer sidebar (bottom of the file tree in the Activity Bar's Explorer, or run `View: Open View...` and type "Copilot Chat API Bridge").
-2. Press **Authorize** to grant the bridge access to your chat models.
-3. Press **Start**.
+1. Install the extension and open the **Copilot Chat API Bridge** view in the Explorer sidebar (bottom of the file tree, or run `View: Open View...` and type "Copilot Chat API Bridge").
+2. Right-click any row in the view and run **Authorize Language Model Access** to grant the bridge access to your chat models (or use the Command Palette).
+3. Start the server with the ▶ button in the view's title bar (or `Copilot Chat Bridge: Start Server`).
 4. Try it:
 
 ```bash
@@ -78,13 +78,22 @@ const resp = await client.chat.completions.create({ model: 'auto', messages: [{ 
 console.log(resp.choices[0].message.content);
 ```
 
+## Controls
+
+The Explorer view is a native tree. It shows the endpoint, server state, active model, port, and log file. Controls use native VS Code menus — no webview:
+
+- **View title bar:** ▶ Start / ■ Stop, 🔄 Restart, and Refresh Models.
+- **Right-click any row:** Authorize Language Model Access, Change Model, Set Port, Open Log File, Export Postman Collection.
+- **Click a row:** the Model row opens the model picker, the Port row prompts for a new port, the Log file row opens the log.
+- **Command Palette:** every action is also available as a command.
+
 ## Commands
 
-- `Copilot Chat Bridge: Show Bridge` — open the bridge panel
 - `Copilot Chat Bridge: Start Server` / `Stop Server` / `Restart Server`
-- `Copilot Chat Bridge: Authorize Access` — one-time consent for language-model usage
-- `Copilot Chat Bridge: Select Model` — choose the default model (id or family)
-- `Copilot Chat Bridge: Refresh Models`
+- `Copilot Chat Bridge: Authorize Language Model Access` — one-time consent for language-model usage
+- `Copilot Chat Bridge: Change Model` — choose the default model (id or family)
+- `Copilot Chat Bridge: Refresh Model List`
+- `Copilot Chat Bridge: Set Port`
 - `Copilot Chat Bridge: Open Log File`
 - `Copilot Chat Bridge: Export Postman Collection`
 
