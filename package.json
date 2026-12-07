@@ -8,7 +8,7 @@
     "name": "YSK Prasad"
   },
   "license": "Apache-2.0",
-  "icon": "media/icon.png",
+  "icon": "icons/icon-128.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/yskprasad/copilot-chat-api-bridge.git"
@@ -91,7 +91,7 @@
           "type": "tree",
           "id": "copilotChatApiBridge.view",
           "name": "Copilot Chat API Bridge",
-          "icon": "media/icon.svg",
+          "icon": "icons/icon-128.png",
           "contextualTitle": "Copilot Chat API Bridge"
         }
       ]
