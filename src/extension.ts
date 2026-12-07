@@ -19,6 +19,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     const view = new BridgeView(controller, context, {
         exportPostman: () => exportPostman(),
         openLog: () => openLog(),
+        setPort: (port) => setPort(port),
     });
 
     context.subscriptions.push(
@@ -90,9 +91,28 @@ async function pickModel(): Promise<void> {
     );
 }
 
+/** True while setPort() is updating settings, so handleAddressChange skips its restart prompt. */
+let applyingAddressChange = false;
+
+async function setPort(port: number): Promise<void> {
+    const cfg = vscode.workspace.getConfiguration(CONFIG_SECTION);
+    applyingAddressChange = true;
+    try {
+        await cfg.update('server.port', port, vscode.ConfigurationTarget.Global);
+    } finally {
+        setTimeout(() => {
+            applyingAddressChange = false;
+        }, 1000);
+    }
+    if (controller?.isRunning()) {
+        await controller.restart('command');
+    }
+    vscode.window.showInformationMessage(`Copilot Chat Bridge will listen on port ${port} after restart.`);
+}
+
 function handleAddressChange(): void {
     void (async () => {
-        if (!controller?.isRunning()) {
+        if (applyingAddressChange || !controller?.isRunning()) {
             return;
         }
         const choice = await vscode.window.showWarningMessage(

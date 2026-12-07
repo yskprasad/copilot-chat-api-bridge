@@ -42,7 +42,7 @@ Model selection accepts an exact model id, a model family name (e.g. `gpt-4`), o
 
 ## Quick start
 
-1. Install the extension and open the **Copilot Chat Bridge** view (Activity Bar).
+1. Install the extension and open the **Copilot Chat API Bridge** view in the Explorer sidebar (bottom of the file tree in the Activity Bar's Explorer, or run `View: Open View...` and type "Copilot Chat API Bridge").
 2. Press **Authorize** to grant the bridge access to your chat models.
 3. Press **Start**.
 4. Try it:

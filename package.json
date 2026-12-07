@@ -36,73 +36,64 @@
     "commands": [
       {
         "command": "copilotChatApiBridge.showBridge",
-        "title": "Show OpenAI API Bridge",
-        "category": "Copilot OpenAI Bridge",
+        "title": "Show Copilot Chat Bridge Panel",
+        "category": "Copilot Chat Bridge",
         "icon": "$(hubot)"
       },
       {
         "command": "copilotChatApiBridge.startServer",
         "title": "Start Server",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.stopServer",
         "title": "Stop Server",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.restartServer",
         "title": "Restart Server",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.selectModel",
         "title": "Change Model",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.authorizeAccess",
         "title": "Authorize Language Model Access",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.openLogFile",
         "title": "Open Log File",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.exportPostmanCollection",
         "title": "Export Postman Collection",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       },
       {
         "command": "copilotChatApiBridge.refreshModels",
         "title": "Refresh Model List",
-        "category": "Copilot OpenAI Bridge"
+        "category": "Copilot Chat Bridge"
       }
     ],
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "copilotChatApiBridgeContainer",
-          "title": "Copilot OpenAI Bridge",
-          "icon": "media/icon.svg"
-        }
-      ]
-    },
     "views": {
-      "copilotChatApiBridgeContainer": [
+      "explorer": [
         {
           "type": "webview",
           "id": "copilotChatApiBridge.view",
-          "name": "Bridge",
+          "name": "Copilot Chat API Bridge",
           "icon": "media/icon.svg",
-          "contextualTitle": "Copilot OpenAI Bridge"
+          "contextualTitle": "Copilot Chat API Bridge"
         }
       ]
     },
     "configuration": {
-      "title": "Copilot OpenAI Bridge",
+      "title": "Copilot Chat API Bridge",
       "properties": {
         "copilotChatApiBridge.server.port": {
           "type": "number",
